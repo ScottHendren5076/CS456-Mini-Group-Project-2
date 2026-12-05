@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Inventory</h1>
+<form method="get" class="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, SKU or location">
+  {% if current_user %}
+  <select name="scope">
+    <option value="" {{ 'selected' if not scope }}>All visible</option>
+    <option value="mine" {{ 'selected' if scope == 'mine' }}>Only mine</option>
+  </select>
+  {% endif %}
+  <button type="submit">Filter</button>
+</form>
+{% if not current_user %}<p class="note">You are browsing as a visitor: only public items are shown. <a href="{{ url_for('web.login') }}">Log in</a> to manage your own items.</p>{% endif %}
+<table>
+  <thead><tr><th>Name</th><th>SKU</th><th class="num">Qty</th><th>Location</th><th class="num">Price</th><th>Owner</th><th>Visibility</th><th></th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr>
+      <td><a href="{{ url_for('web.item_detail', item_id=i.id) }}">{{ i.name }}</a></td>
+      <td><code>{{ i.sku }}</code></td>
+      <td class="num">{{ i.quantity }}</td>
+      <td>{{ i.location }}</td>
+      <td class="num">${{ '%.2f' % (i.price_cents / 100) }}</td>
+      <td>{{ i.owner }}</td>
+      <td>{% if i.is_public %}<span class="badge pub">public</span>{% else %}<span class="badge priv">private</span>{% endif %}</td>
+      <td class="actions">
+        {% if current_user and (current_user.role == 'admin' or current_user.id == i.owner_id) %}
+          <a href="{{ url_for('web.item_edit', item_id=i.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('web.item_delete', item_id=i.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="link danger">Delete</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="empty">No items to show.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

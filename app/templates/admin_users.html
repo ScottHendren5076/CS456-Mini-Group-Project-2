@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users <span class="badge">admin</span></h1>
+<table>
+  <thead><tr><th>ID</th><th>Username</th><th>Role</th><th class="num">Items</th><th>Created</th></tr></thead>
+  <tbody>{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td><td class="num">{{ u.item_count }}</td><td>{{ u.created_at | ts }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

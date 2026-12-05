@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Security log{% endblock %}
+{% block content %}
+<h1>Security log <span class="badge">admin</span></h1>
+<p class="note">Latest 200 events (also written to <code>logs/security.log</code>).</p>
+<table>
+  <thead><tr><th>Time</th><th>Event</th><th>User</th><th>IP</th><th>Session</th><th>Details</th></tr></thead>
+  <tbody>{% for e in events %}
+    <tr class="ev-{{ e.event_type }}"><td>{{ e.ts | ts }}</td><td><code>{{ e.event_type }}</code></td><td>{{ e.username or '' }}</td><td>{{ e.ip_address or '' }}</td><td>{{ e.session_ref or '' }}</td><td>{{ e.details }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No events yet.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit item' if item else 'New item' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit item' if item else 'New item' }}</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% macro field(name, label, type='text') %}
+    <label>{{ label }}
+      <input name="{{ name }}" type="{{ type }}" value="{{ form.get(name, '') }}" {% if type == 'number' %}min="0" step="{{ '0.01' if name == 'price' else '1' }}"{% endif %}>
+    </label>
+    {% if errors.get(name) %}<p class="error">{{ errors[name] }}</p>{% endif %}
+  {% endmacro %}
+  {{ field('name', 'Name') }}
+  {{ field('sku', 'SKU') }}
+  {{ field('quantity', 'Quantity', 'number') }}
+  {{ field('location', 'Location') }}
+  {{ field('price', 'Price ($)', 'number') }}
+  <label>Notes <textarea name="notes" rows="3">{{ form.get('notes', '') }}</textarea></label>
+  {% if errors.get('notes') %}<p class="error">{{ errors['notes'] }}</p>{% endif %}
+  <label class="check"><input type="checkbox" name="is_public" {{ 'checked' if form.get('is_public') }}> Public (visible to everyone, including visitors)</label>
+  <button type="submit">Save</button>
+  <a href="{{ url_for('web.index') }}">Cancel</a>
+</form>
+{% endblock %}

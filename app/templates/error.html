@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }}{% endblock %}
+{% block content %}
+<h1>{{ code }} · {{ title }}</h1>
+<p class="error">{{ message }}</p>
+<p>
+  {% if code == 401 %}<a class="button" href="{{ url_for('web.login') }}">Log in again</a>
+  {% elif code == 403 and not current_user %}<a class="button" href="{{ url_for('web.login') }}">Log in</a>{% endif %}
+  <a href="{{ url_for('web.index') }}">Back to items</a>
+</p>
+{% endblock %}

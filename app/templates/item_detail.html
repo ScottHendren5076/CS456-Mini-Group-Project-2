@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<h1>{{ item.name }}</h1>
+<dl class="card">
+  <dt>SKU</dt><dd><code>{{ item.sku }}</code></dd>
+  <dt>Quantity</dt><dd>{{ item.quantity }}</dd>
+  <dt>Location</dt><dd>{{ item.location or '—' }}</dd>
+  <dt>Price</dt><dd>${{ '%.2f' % (item.price_cents / 100) }}</dd>
+  <dt>Owner</dt><dd>{{ item.owner }}</dd>
+  <dt>Visibility</dt><dd>{{ 'public' if item.is_public else 'private' }}</dd>
+  <dt>Notes</dt><dd>{{ item.notes or '—' }}</dd>
+  <dt>Updated</dt><dd>{{ item.updated_at | ts }}</dd>
+</dl>
+{% if current_user and (current_user.role == 'admin' or current_user.id == item.owner_id) %}
+<p>
+  <a class="button" href="{{ url_for('web.item_edit', item_id=item.id) }}">Edit</a>
+  <form method="post" action="{{ url_for('web.item_delete', item_id=item.id) }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="danger">Delete</button>
+  </form>
+</p>
+{% endif %}
+<p><a href="{{ url_for('web.index') }}">← Back to list</a></p>
+{% endblock %}
